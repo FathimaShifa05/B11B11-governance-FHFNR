@@ -8,7 +8,7 @@ import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Ini
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /**
- * @title GovernanceContract
+ * @title B11B11_governance
  * @dev Smart contract for token-based governance with snapshot voting
  * 
  * Features:
@@ -22,7 +22,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
  * @notice Voting power is snapshotted at the proposal start block to prevent manipulation
  * @notice Token movements during voting period do not affect voting power
  */
-contract GovernanceContract is 
+contract B11B11_governance is 
     Initializable, 
     AccessControlUpgradeable, 
     ReentrancyGuardUpgradeable, 
@@ -118,7 +118,7 @@ contract GovernanceContract is
     }
 
     /**
-     * @dev Initialize the GovernanceContract
+     * @dev Initialize the B11B11_governance
      * @param _votingToken Address of the ERC20 token used for voting
      * @param _admin Admin address
      */
@@ -127,8 +127,8 @@ contract GovernanceContract is
         __ReentrancyGuard_init();
         __Pausable_init();
 
-        require(_votingToken != address(0), "GovernanceContract: invalid voting token");
-        require(_admin != address(0), "GovernanceContract: invalid admin");
+        require(_votingToken != address(0), "B11B11_governance: invalid voting token");
+        require(_admin != address(0), "B11B11_governance: invalid admin");
 
         votingToken = _votingToken;
         nextProposalId = 1;
@@ -171,12 +171,12 @@ contract GovernanceContract is
         whenNotPaused 
         returns (uint256 proposalId)
     {
-        require(bytes(_title).length > 0, "GovernanceContract: title required");
-        require(bytes(_description).length > 0, "GovernanceContract: description required");
-        require(_options.length >= 2, "GovernanceContract: at least 2 options required");
-        require(_quorumRequirement > 0, "GovernanceContract: quorum must be greater than 0");
-        require(_startTime > block.timestamp, "GovernanceContract: start time must be in future");
-        require(_endTime > _startTime, "GovernanceContract: end time must be after start time");
+        require(bytes(_title).length > 0, "B11B11_governance: title required");
+        require(bytes(_description).length > 0, "B11B11_governance: description required");
+        require(_options.length >= 2, "B11B11_governance: at least 2 options required");
+        require(_quorumRequirement > 0, "B11B11_governance: quorum must be greater than 0");
+        require(_startTime > block.timestamp, "B11B11_governance: start time must be in future");
+        require(_endTime > _startTime, "B11B11_governance: end time must be after start time");
         
         proposalId = nextProposalId;
         nextProposalId++;
@@ -220,14 +220,14 @@ contract GovernanceContract is
         whenNotPaused 
     {
         Proposal storage proposal = proposals[_proposalId];
-        require(proposal.proposalId != 0, "GovernanceContract: proposal not found");
+        require(proposal.proposalId != 0, "B11B11_governance: proposal not found");
         require(
             proposal.status == ProposalStatus.Pending || proposal.status == ProposalStatus.Active,
-            "GovernanceContract: cannot cancel proposal"
+            "B11B11_governance: cannot cancel proposal"
         );
         require(
             block.timestamp < proposal.startTime || proposal.status == ProposalStatus.Pending,
-            "GovernanceContract: cannot cancel active proposal"
+            "B11B11_governance: cannot cancel active proposal"
         );
         
         ProposalStatus oldStatus = proposal.status;
@@ -257,8 +257,8 @@ contract GovernanceContract is
         whenNotPaused 
     {
         Proposal storage proposal = proposals[_proposalId];
-        require(proposal.proposalId != 0, "GovernanceContract: proposal not found");
-        require(_voter != address(0), "GovernanceContract: invalid voter address");
+        require(proposal.proposalId != 0, "B11B11_governance: proposal not found");
+        require(_voter != address(0), "B11B11_governance: invalid voter address");
         
         proposal.votingPower[_voter] = _balance;
         balanceExplicitlySet[_proposalId][_voter] = true;
@@ -281,14 +281,14 @@ contract GovernanceContract is
         onlyRole(SNAPSHOT_ROLE) 
         whenNotPaused 
     {
-        require(_voters.length == _balances.length, "GovernanceContract: arrays length mismatch");
-        require(_voters.length > 0, "GovernanceContract: empty arrays");
+        require(_voters.length == _balances.length, "B11B11_governance: arrays length mismatch");
+        require(_voters.length > 0, "B11B11_governance: empty arrays");
         
         Proposal storage proposal = proposals[_proposalId];
-        require(proposal.proposalId != 0, "GovernanceContract: proposal not found");
+        require(proposal.proposalId != 0, "B11B11_governance: proposal not found");
         
         for (uint256 i = 0; i < _voters.length; i++) {
-            require(_voters[i] != address(0), "GovernanceContract: invalid voter address");
+            require(_voters[i] != address(0), "B11B11_governance: invalid voter address");
             proposal.votingPower[_voters[i]] = _balances[i];
             balanceExplicitlySet[_proposalId][_voters[i]] = true;
             emit VoterBalanceSet(_proposalId, _voters[i], _balances[i]);
@@ -310,19 +310,19 @@ contract GovernanceContract is
         whenNotPaused 
     {
         Proposal storage proposal = proposals[_proposalId];
-        require(proposal.proposalId != 0, "GovernanceContract: proposal not found");
-        require(_optionIndex < proposal.options.length, "GovernanceContract: invalid option index");
-        require(!proposal.hasVoted[msg.sender], "GovernanceContract: already voted");
+        require(proposal.proposalId != 0, "B11B11_governance: proposal not found");
+        require(_optionIndex < proposal.options.length, "B11B11_governance: invalid option index");
+        require(!proposal.hasVoted[msg.sender], "B11B11_governance: already voted");
         require(
             proposal.status == ProposalStatus.Pending || proposal.status == ProposalStatus.Active,
-            "GovernanceContract: proposal not active"
+            "B11B11_governance: proposal not active"
         );
-        require(block.timestamp >= proposal.startTime, "GovernanceContract: voting not started");
-        require(block.timestamp <= proposal.endTime, "GovernanceContract: voting ended");
+        require(block.timestamp >= proposal.startTime, "B11B11_governance: voting not started");
+        require(block.timestamp <= proposal.endTime, "B11B11_governance: voting ended");
         
         // Check whitelist if required
         if (requireWhitelist) {
-            require(whitelist[msg.sender], "GovernanceContract: not whitelisted");
+            require(whitelist[msg.sender], "B11B11_governance: not whitelisted");
         }
         
         // Update status to Active if it was Pending
@@ -341,12 +341,12 @@ contract GovernanceContract is
             // For recent snapshots, we can use current balance
             // This is a fallback - ideally balances should be set off-chain
             power = IERC20(votingToken).balanceOf(msg.sender);
-            require(power > 0, "GovernanceContract: no voting power");
+            require(power > 0, "B11B11_governance: no voting power");
             proposal.votingPower[msg.sender] = power;
             balanceExplicitlySet[_proposalId][msg.sender] = true;
         }
         
-        require(power > 0, "GovernanceContract: no voting power");
+        require(power > 0, "B11B11_governance: no voting power");
         
         // Record vote
         proposal.hasVoted[msg.sender] = true;
@@ -368,11 +368,11 @@ contract GovernanceContract is
      */
     function executeProposal(uint256 _proposalId) external {
         Proposal storage proposal = proposals[_proposalId];
-        require(proposal.proposalId != 0, "GovernanceContract: proposal not found");
-        require(block.timestamp > proposal.endTime, "GovernanceContract: voting not ended");
+        require(proposal.proposalId != 0, "B11B11_governance: proposal not found");
+        require(block.timestamp > proposal.endTime, "B11B11_governance: voting not ended");
         require(
             proposal.status == ProposalStatus.Active || proposal.status == ProposalStatus.Pending,
-            "GovernanceContract: proposal already finalized"
+            "B11B11_governance: proposal already finalized"
         );
         
         ProposalStatus newStatus;
@@ -425,7 +425,7 @@ contract GovernanceContract is
         )
     {
         Proposal storage proposal = proposals[_proposalId];
-        require(proposal.proposalId != 0, "GovernanceContract: proposal not found");
+        require(proposal.proposalId != 0, "B11B11_governance: proposal not found");
         
         return (
             proposal.title,
@@ -467,7 +467,7 @@ contract GovernanceContract is
         returns (uint256 votingPower)
     {
         Proposal storage proposal = proposals[_proposalId];
-        require(proposal.proposalId != 0, "GovernanceContract: proposal not found");
+        require(proposal.proposalId != 0, "B11B11_governance: proposal not found");
         
         votingPower = proposal.votingPower[_voter];
         
@@ -492,7 +492,7 @@ contract GovernanceContract is
         returns (bool hasVoted, uint256 optionIndex)
     {
         Proposal storage proposal = proposals[_proposalId];
-        require(proposal.proposalId != 0, "GovernanceContract: proposal not found");
+        require(proposal.proposalId != 0, "B11B11_governance: proposal not found");
         
         hasVoted = proposal.hasVoted[_voter];
         optionIndex = proposal.voterChoice[_voter];
@@ -519,7 +519,7 @@ contract GovernanceContract is
         )
     {
         Proposal storage proposal = proposals[_proposalId];
-        require(proposal.proposalId != 0, "GovernanceContract: proposal not found");
+        require(proposal.proposalId != 0, "B11B11_governance: proposal not found");
         
         uint256 optionCount = proposal.options.length;
         optionVotes = new uint256[](optionCount);
@@ -573,8 +573,8 @@ contract GovernanceContract is
      * @param account Address to add
      */
     function addToWhitelist(address account) external onlyRole(WHITELIST_ROLE) {
-        require(account != address(0), "GovernanceContract: invalid account");
-        require(!whitelist[account], "GovernanceContract: already whitelisted");
+        require(account != address(0), "B11B11_governance: invalid account");
+        require(!whitelist[account], "B11B11_governance: already whitelisted");
         whitelist[account] = true;
         emit WhitelistAdded(account);
     }
@@ -584,7 +584,7 @@ contract GovernanceContract is
      * @param account Address to remove
      */
     function removeFromWhitelist(address account) external onlyRole(WHITELIST_ROLE) {
-        require(whitelist[account], "GovernanceContract: not whitelisted");
+        require(whitelist[account], "B11B11_governance: not whitelisted");
         whitelist[account] = false;
         emit WhitelistRemoved(account);
     }
@@ -594,11 +594,11 @@ contract GovernanceContract is
      * @param accounts Array of addresses to add
      */
     function batchAddToWhitelist(address[] calldata accounts) external onlyRole(WHITELIST_ROLE) {
-        require(accounts.length > 0 && accounts.length <= MAX_BATCH_SIZE, "GovernanceContract: invalid batch size");
+        require(accounts.length > 0 && accounts.length <= MAX_BATCH_SIZE, "B11B11_governance: invalid batch size");
         
         for (uint256 i = 0; i < accounts.length; i++) {
             address account = accounts[i];
-            require(account != address(0), "GovernanceContract: invalid account");
+            require(account != address(0), "B11B11_governance: invalid account");
             if (!whitelist[account]) {
                 whitelist[account] = true;
                 emit WhitelistAdded(account);
@@ -611,7 +611,7 @@ contract GovernanceContract is
      * @param accounts Array of addresses to remove
      */
     function batchRemoveFromWhitelist(address[] calldata accounts) external onlyRole(WHITELIST_ROLE) {
-        require(accounts.length > 0 && accounts.length <= MAX_BATCH_SIZE, "GovernanceContract: invalid batch size");
+        require(accounts.length > 0 && accounts.length <= MAX_BATCH_SIZE, "B11B11_governance: invalid batch size");
         
         for (uint256 i = 0; i < accounts.length; i++) {
             address account = accounts[i];
